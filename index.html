@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=deviceWidth, initial-scale=1.0" />
+  <title>Addition Adventures with Riley</title>
+  <style>
+    * {
+      font-family: 'Inter', sans-serif;
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      background: linear-gradient(145deg, #e4d4d4, #4e432c);
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      font-weight: bolder;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 0 30px rgba(255, 255, 255, 0.03),
+                  inset 0 0 60px rgba(0, 0, 0, 0.5);
+      color: #122131;
+    }
+    #logo {
+      position: fixed;
+      top: 5px;
+      right: 40px;
+      width: 50px;
+      z-index: 1000;
+      transition: transform 0.3s ease;
+    }
+    #logo:hover {
+      transform: scale(1.05);
+    }
+    #container {
+      display: flex;
+      width: 97vw;
+      max-width: 1600px;
+      height: calc(100vh - 80px);
+      margin: 40px auto;
+      gap: 1vw;
+    }
+    #left-panel {
+      width: 40%;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    #question-box {
+      position: relative;
+      width: 100%;
+      height: 100%; 
+      border: 2px solid #122131;
+      border-radius: 8px;
+      padding: 20px;
+      max-width: 100%;
+      overflow: hidden;
+      background: #fdfdfd; 
+    }
+    #question-box::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: url("https://github.com/keshav2029/Images/blob/main/studentactivity3.webp?raw=true") no-repeat center center;
+      background-size: cover;
+      opacity: 0.56; 
+      z-index: 0; 
+    }
+    #question, #mcqOptions, #dropZones, #result, #progress-bar, #left-panel div > button {
+      position: relative;
+      z-index: 1;
+    }
+    #question {
+      font-size: 18px;
+      font-weight: 700;  
+      color: black;
+      margin-bottom: 20px;
+      line-height: 1.6;
+      text-shadow: 0 0 9px rgba(255, 255, 255, 0.9);
+    }
+    .dropZone {
+      width: 100px;
+      height: 40px;
+      border: 2px dashed #1976d2;
+      border-radius: 6px;
+      display: inline-block;
+      line-height: 40px;
+      text-align: center;
+      background: #e8f0fe;
+      margin: 5px;
+      font-size: 16px;
+      font-weight: bold; 
+      transition: all 0.3s ease;
+    }
+    input.dropZone {
+      padding: 0 10px;
+      width: 100px;
+      text-align: center;
+      font-weight: bold;
+    }
+    .dropZone.correct {
+      background: #dcedc8;
+      border: 2px solid #4caf50;
+    }
+    .dropZone.wrong {
+      background: #ffebee;
+      border: 2px solid #d32f2f;
+    }
+    .dropZone.disabled {
+      cursor: not-allowed;
+      opacity: 0.7; 
+    }
+    .draggable {
+      display: inline-block;
+      padding: 10px;
+      margin: 5px;
+      background: #e8f0fe;
+      border: 2px solid #1976d2;
+      border-radius: 6px;
+      cursor: move;
+      user-select: none;
+      font-weight: bold; 
+    }
+    .draggable.correct {
+      background: #dcedc8;
+      border: 2px solid #4caf50;
+    }
+    .draggable.wrong {
+      background: #ffebee;
+      border: 2px solid #d32f2f;
+    }
+    #submitBtn, #nextBtn, #restartBtn {
+      margin-top: 15px;
+      padding: 10px 20px;
+      font-size: 16px;
+      font-weight: bold; 
+      border-radius: 6px;
+      border: none;
+      color: white;
+      cursor: pointer;
+      transition: background 0.3s ease, transform 0.2s ease;
+    }
+    #submitBtn {
+      background: #1976d2;
+    }
+    #submitBtn:hover:not(:disabled) {
+      background: #1565c0;
+      transform: translateY(-2px);
+    }
+    #submitBtn:disabled {
+      background: #b0bec5;
+      cursor: not-allowed;
+    }
+    #nextBtn {
+      background: #4caf50;
+      display: none;
+    }
+    #nextBtn:hover {
+      background: #43a047;
+      transform: translateY(-2px);
+    }
+    #restartBtn {
+      background: #f57c00;
+      margin-left: 10px;
+    }
+    #restartBtn:hover {
+      background: #ef6c00;
+      transform: translateY(-2px);
+    }
+    #result {
+      font-size: 18px;
+      margin-top: 15px;
+      font-weight: 500;
+    }
+    #progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #e0e0e0;
+      border-radius: 4px;
+      margin: 15px 0;
+      overflow: hidden;
+    }
+    #progress-fill {
+      height: 100%;
+      background: #1976d2;
+      transition: width 0.5s ease;
+    }
+    #right-panel {
+      width: 54%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: none;
+      border-radius: 12px;
+    }
+    canvas {
+      width: 100%;
+      height: 100%; 
+      border: 2px solid #122131;
+      background: #ffffff;
+      border-radius: 8px;
+      cursor: none; 
+    }
+    #tools-panel {
+      width: 3%;
+      min-width: 44px; 
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px 5px; 
+      background: #d0c8c8;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    }
+    .tools button, .tools select, .tools input {
+      width: 32px; 
+      height: 32px; 
+      margin: 5px 0;
+      padding: 0; 
+      font-size: 16px; 
+      cursor: pointer;
+      border: 2px solid #1976d2;
+      border-radius: 6px;
+      background: #626d80;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff; 
+    }
+    .tools button:hover, .tools select:hover, .tools input:hover {
+      background: #bbdefb;
+      color: #122131; 
+      transform: translateY(-2px);
+    }
+    .tools button.active-tool, .tools select.active-tool {
+      background: #bbdefb;
+      color: #122131;
+      border-color: #0d47a1;
+      transform: translateY(-2px);
+    }
+    #colorPicker {
+      padding: 0;
+      width: 32px; 
+      height: 32px; 
+      border: none; 
+      border-radius: 6px; 
+    }
+    #canvasTextInput {
+      position: absolute;
+      display: none;
+      font-family: 'Inter', sans-serif;
+      font-size: 16px;
+      padding: 8px;
+      border: 2px solid #1976d2;
+      background: #ffffff;
+      z-index: 10;
+      width: 200px;
+      border-radius: 6px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+    #congratsModal {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: #ffffff;
+      border: 2px solid #1976d2;
+      border-radius: 12px;
+      padding: 30px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+      text-align: center;
+      z-index: 1000;
+      max-width: 400px;
+    }
+    #congratsModal h2 {
+      color: #1a3c64;
+      font-size: 24px;
+      margin: 0 0 15px;
+    }
+    #congratsModal p {
+      color: #4caf50;
+      font-size: 18px;
+      margin: 0 0 20px;
+    }
+    #closeModalBtn {
+      padding: 10px 20px;
+      font-size: 16px;
+      border-radius: 6px;
+      background: #1976d2;
+      border: none;
+      color: white;
+      cursor: pointer;
+      transition: background 0.3s ease, transform 0.2s ease;
+    }
+    #closeModalBtn:hover {
+      background: #1565c0;
+      transform: translateY(-2px);
+    }
+    @media (max-width: 900px) {
+      #container {
+        flex-direction: column;
+        height: auto;
+        margin: 20px auto;
+        gap: 10px;
+      }
+      #left-panel {
+        width: 100%;
+        min-height: 50vh;
+        height: auto; 
+      }
+      #question-box {
+        height: auto; 
+        min-height: 400px;
+      }
+      #right-panel {
+        width: 100%;
+        min-height: 50vh;
+      }
+      canvas {
+        height: 40vh;
+      }
+      #tools-panel {
+        width: 100%;
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        padding: 10px;
+      }
+      .tools button, .tools select, .tools input {
+        margin: 5px;
+        width: 36px; 
+        height: 36px; 
+      }
+      #congratsModal {
+        width: 90%;
+      }
+      .dropZone, .draggable {
+        width: 90px;
+        height: 36px;
+        font-size: 14px;
+      }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    #question-box, #congratsModal {
+      animation: fadeIn 0.5s ease-out;
+    }
+  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<img id="logo" src="https://www.schooli.online/images/schooli-logo.png" alt="Schooli Logo">
+
+<div id="container">
+  <div id="left-panel">
+    <div id="question-box">
+      <div id="question"></div>
+      <div id="mcqOptions"></div>
+      <div id="dropZones"></div>
+      <div>
+        <button id="submitBtn" disabled>Submit</button>
+        <button id="nextBtn">Next Question</button>
+        <button id="restartBtn">Restart Quiz</button>
+      </div>
+      <div id="result"></div>
+      <div id="progress-bar">
+        <div id="progress-fill"></div>
+      </div>
+    </div>
+  </div>
+  <div id="right-panel">
+    <canvas id="drawCanvas"></canvas>
+    <input type="text" id="canvasTextInput">
+  </div>
+  <div id="tools-panel">
+    <div class="tools">
+      <button id="brushBtn" aria-label="Select brush tool">🖌️</button>
+      <button id="eraserBtn" aria-label="Select eraser tool">🧽</button>
+      <select id="shapeSelector" aria-label="Select shape to draw">
+        <option value="none">➖</option>
+        <option value="circle">🔵</option>
+        <option value="rectangle">⬛</option>
+        <option value="square">🟥</option>
+        <option value="triangle">🔺</option>
+        <option value="line">📏</option>
+      </select>
+      <input type="color" id="colorPicker" value="#000000" aria-label="Select drawing color">
+      <button id="textBtn" aria-label="Add text to canvas">🔤</button>
+      <button id="dragBtn" aria-label="Drag shapes on canvas">🖐️</button>
+      <button id="clearBtn" aria-label="Clear canvas">🔄</button>
+    </div>
+  </div>
+</div>
+
+<div id="congratsModal">
+  <h2>Congratulations!</h2>
+  <p>You’re mastering addition strategies, Riley! Keep counting!</p>
+  <button id="closeModalBtn" aria-label="Close congratulations modal">Close</button>
+</div>
+
+<script>
+  const canvas = document.getElementById('drawCanvas');
+  const ctx = canvas.getContext('2d', { alpha: false });
+  const congratsModal = document.getElementById('congratsModal');
+  let drawing = false, erasing = false, currentShape = 'none', addingText = false, dragging = false;
+  let startX, startY, endX, endY;
+  let currentColor = '#000000';
+  const textInput = document.getElementById('canvasTextInput');
+  let dropZones = [];
+  let submitBtn = document.getElementById('submitBtn');
+  let shapes = [];
+  let drawnPath = [];
+  let selectedShape = null;
+  let moving = false;
+  let offsetX, offsetY;
+  let lastRedrawTime = 0;
+  const REDRAW_INTERVAL = 16; 
+  const ERASER_RADIUS = 10;
+  let previewShape = null;
+
+  const toolButtons = [
+    document.getElementById('brushBtn'),
+    document.getElementById('eraserBtn'),
+    document.getElementById('shapeSelector'),
+    document.getElementById('textBtn'),
+    document.getElementById('dragBtn')
+  ];
+
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  document.addEventListener('click', () => {
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+  }, { once: true });
+
+  function playSound(frequency, duration, type = 'sine') {
+    if (!audioCtx) return;
+    const oscillator = audioCtx.createOscillator();
+    const gainNode = audioCtx.createGain();
+    oscillator.connect(gainNode);
+    gainNode.connect(audioCtx.destination);
+    oscillator.type = type;
+    oscillator.frequency.setValueAtTime(frequency, audioCtx.currentTime);
+    gainNode.gain.setValueAtTime(0.5, audioCtx.currentTime);
+    gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+    oscillator.start();
+    oscillator.stop(audioCtx.currentTime + duration);
+  }
+
+  function playCongratsSound() {
+    const notes = [440, 523, 659];
+    notes.forEach((freq, index) => {
+      setTimeout(() => playSound(freq, 0.3, 'sine'), index * 250);
+    });
+  }
+
+  function normalizeInput(input) {
+    return input ? input.trim().toLowerCase().replace(/\s+/g, ' ') : '';
+  }
+
+  function getCanvasCoordinates(e) {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    return {
+      x: (e.clientX - rect.left) * scaleX,
+      y: (e.clientY - rect.top) * scaleY
+    };
+  }
+
+  function isPointInShape(x, y, shape, forDragging = false) {
+    const hitboxPadding = forDragging ? 15 : 10;
+    if (shape.type === 'circle') {
+      const radius = Math.sqrt((shape.endX - shape.startX) ** 2 + (shape.endY - shape.startY) ** 2);
+      const distance = Math.sqrt((x - shape.startX) ** 2 + (y - shape.startY) ** 2);
+      return forDragging ? distance <= radius + hitboxPadding : Math.abs(distance - radius) <= hitboxPadding;
+    } else if (shape.type === 'rectangle' || shape.type === 'square') {
+      const minX = Math.min(shape.startX, shape.endX);
+      const maxX = Math.max(shape.startX, shape.endX);
+      const minY = Math.min(shape.startY, shape.endY);
+      const maxY = Math.max(shape.startY, shape.endY);
+      if (forDragging) {
+        return x >= minX - hitboxPadding && x <= maxX + hitboxPadding && y >= minY - hitboxPadding && y <= maxY + hitboxPadding;
+      }
+      return (x >= minX - hitboxPadding && x <= maxX + hitboxPadding && y >= minY - hitboxPadding && y <= maxY + hitboxPadding);
+    } else if (shape.type === 'text') {
+      ctx.font = shape.font || '20px Inter';
+      const metrics = ctx.measureText(shape.text);
+      const width = metrics.width;
+      const height = parseInt(ctx.font) || 20;
+      return x >= shape.startX - hitboxPadding && x <= shape.startX + width + hitboxPadding &&
+             y >= shape.startY - hitboxPadding && y <= shape.startY + height + hitboxPadding;
+    } else if (shape.type === 'line') {
+      const dist = distanceToSegment(x, y, shape.startX, shape.startY, shape.endX, shape.endY);
+      return dist <= hitboxPadding;
+    }
+    return false;
+  }
+
+  function distanceToSegment(px, py, x1, y1, x2, y2) {
+    const l2 = (x2 - x1) ** 2 + (y2 - y1) ** 2;
+    if (l2 === 0) return Math.sqrt((px - x1) ** 2 + (py - y1) ** 2);
+    const t = Math.max(0, Math.min(1, ((px - x1) * (x2 - x1) + (py - y1) * (y2 - y1)) / l2));
+    const projectionX = x1 + t * (x2 - x1);
+    const projectionY = y1 + t * (y2 - y1);
+    return Math.sqrt((px - projectionX) ** 2 + (py - projectionY) ** 2);
+  }
+
+  function splitPathSegment(segment, x, y) {
+    const newSegments = [];
+    let currentSegment = { points: [], color: segment.color };
+    let inGap = false;
+    segment.points.forEach((point, i) => {
+      const dist = Math.hypot(x - point.x, y - point.y);
+      if (dist <= ERASER_RADIUS) {
+        if (currentSegment.points.length > 1) {
+          newSegments.push(currentSegment);
+        }
+        currentSegment = { points: [], color: segment.color };
+        inGap = true;
+      } else {
+        if (inGap) {
+          currentSegment.points.push(point);
+          inGap = false;
+        } else {
+          currentSegment.points.push(point);
+        }
+      }
+    });
+    if (currentSegment.points.length > 1) {
+      newSegments.push(currentSegment);
+    }
+    return newSegments;
+  }
+
+  function keepShapeInBounds(shape) {
+    const padding = 50;
+    const minX = padding;
+    const minY = padding;
+    const maxX = canvas.width - padding;
+    const maxY = canvas.height - padding;
+
+    if (shape.type === 'text') {
+      ctx.font = shape.font || '20px Inter';
+      const metrics = ctx.measureText(shape.text);
+      const width = metrics.width;
+      const height = parseInt(ctx.font) || 20;
+      
+      if (shape.startX < minX) shape.startX = minX;
+      if (shape.startY < minY) shape.startY = minY;
+      if (shape.startX + width > maxX) shape.startX = maxX - width;
+      if (shape.startY + height > maxY) shape.startY = maxY - height;
+    } else {
+      let shapeMinX = Math.min(shape.startX, shape.endX);
+      let shapeMaxX = Math.max(shape.startX, shape.endX);
+      let shapeMinY = Math.min(shape.startY, shape.endY);
+      let shapeMaxY = Math.max(shape.startY, shape.endY);
+      let dx = 0;
+      let dy = 0;
+      if (shapeMinX < minX) dx = minX - shapeMinX;
+      if (shapeMaxX > maxX) dx = maxX - shapeMaxX;
+      if (shapeMinY < minY) dy = minY - shapeMinY;
+      if (shapeMaxY > maxY) dy = maxY - shapeMaxY;
+      shape.startX += dx;
+      shape.endX += dx;
+      shape.startY += dy;
+      shape.endY += dy;
+    }
+  }
+
+  function redrawCanvas(tempShape = null) {
+    const now = performance.now();
+    if (now - lastRedrawTime < REDRAW_INTERVAL) return;
+    lastRedrawTime = now;
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    drawnPath.forEach(segment => {
+      ctx.strokeStyle = segment.color;
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      segment.points.forEach((point, i) => {
+        if (i === 0) {
+          ctx.moveTo(point.x, point.y);
+        } else {
+          ctx.lineTo(point.x, point.y);
+        }
+      });
+      ctx.stroke();
+    });
+
+    shapes.forEach(shape => {
+      ctx.strokeStyle = shape === selectedShape ? '#d32f2f' : shape.color;
+      ctx.fillStyle = shape === selectedShape ? '#d32f2f' : shape.color;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      
+      if (shape.type === 'circle') {
+        const radius = Math.sqrt((shape.endX - shape.startX) ** 2 + (shape.endY - shape.startY) ** 2);
+        ctx.arc(shape.startX, shape.startY, radius, 0, 2 * Math.PI);
+        ctx.fill();
+      } else if (shape.type === 'rectangle') {
+        ctx.fillRect(shape.startX, shape.startY, shape.endX - shape.startX, shape.endY - shape.startY);
+      } else if (shape.type === 'square') {
+        const size = Math.min(Math.abs(shape.endX - shape.startX), Math.abs(shape.endY - shape.startY));
+        const offsetX = (shape.endX >= shape.startX) ? size : -size;
+        const offsetY = (shape.endY >= shape.startY) ? size : -size;
+        ctx.fillRect(shape.startX, shape.startY, offsetX, offsetY);
+      } else if (shape.type === 'triangle') {
+        ctx.moveTo(shape.startX, shape.startY);
+        ctx.lineTo(shape.endX, shape.endY);
+        ctx.lineTo(shape.startX - (shape.endX - shape.startX), shape.endY);
+        ctx.closePath();
+        ctx.fill();
+      } else if (shape.type === 'text') {
+        ctx.font = shape.font || '20px Inter';
+        ctx.textBaseline = 'top'; 
+        ctx.fillText(shape.text, shape.startX, shape.startY);
+      } else if (shape.type === 'line') {
+        ctx.moveTo(shape.startX, shape.startY);
+        ctx.lineTo(shape.endX, shape.endY);
+        ctx.stroke();
+      }
+      ctx.stroke();
+    });
+
+    if (tempShape) {
+      ctx.strokeStyle = currentColor;
+      ctx.fillStyle = currentColor;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      if (tempShape.type === 'circle') {
+        const radius = Math.sqrt((tempShape.endX - tempShape.startX) ** 2 + (tempShape.endY - tempShape.startY) ** 2);
+        ctx.arc(tempShape.startX, tempShape.startY, radius, 0, 2 * Math.PI);
+        ctx.fill();
+      } else if (tempShape.type === 'rectangle') {
+        ctx.fillRect(tempShape.startX, tempShape.startY, tempShape.endX - tempShape.startX, tempShape.endY - tempShape.startY);
+      } else if (tempShape.type === 'square') {
+        const size = Math.min(Math.abs(tempShape.endX - tempShape.startX), Math.abs(tempShape.endY - tempShape.startY));
+        const offsetX = (tempShape.endX >= tempShape.startX) ? size : -size;
+        const offsetY = (tempShape.endY >= tempShape.startY) ? size : -size; 
+        ctx.fillRect(tempShape.startX, tempShape.startY, offsetX, offsetY);
+      } else if (tempShape.type === 'triangle') {
+        ctx.moveTo(tempShape.startX, tempShape.startY);
+        ctx.lineTo(tempShape.endX, tempShape.endY);
+        ctx.lineTo(tempShape.startX - (tempShape.endX - tempShape.startX), tempShape.endY);
+        ctx.closePath();
+        ctx.fill();
+      } else if (tempShape.type === 'line') {
+        ctx.moveTo(tempShape.startX, tempShape.startY);
+        ctx.lineTo(tempShape.endX, tempShape.endY);
+        ctx.stroke();
+      }
+      ctx.stroke();
+    }
+  }
+
+  function resizeCanvasToDisplaySize() {
+    const displayWidth = canvas.clientWidth;
+    const displayHeight = canvas.clientHeight;
+    const dpr = window.devicePixelRatio || 1;
+    const canvasWidth = displayWidth * dpr;
+    const canvasHeight = displayHeight * dpr;
+
+    if (canvas.width !== canvasWidth || canvas.height !== canvasHeight) {
+      canvas.width = canvasWidth;
+      canvas.height = canvasHeight;
+      redrawCanvas();
+    }
+  }
+
+  let resizeTimeout;
+  function debounceResize() {
+    clearTimeout(resizeTimeout);
+    resizeTimeout = setTimeout(() => {
+      resizeCanvasToDisplaySize();
+      loadQuestion(true); 
+    }, 100);
+  }
+  
+  window.addEventListener('resize', debounceResize);
+
+  let currentSegment = null;
+  canvas.addEventListener('mousedown', e => {
+    const coords = getCanvasCoordinates(e);
+    startX = coords.x;
+    startY = coords.y;
+
+    if (dragging) {
+      selectedShape = shapes.slice().reverse().find(shape => isPointInShape(startX, startY, shape, true));
+      if (selectedShape) {
+        moving = true;
+        offsetX = startX - selectedShape.startX;
+        offsetY = startY - selectedShape.startY;
+        if(selectedShape.type !== 'text') {
+            selectedShape.originalEndX = selectedShape.endX;
+            selectedShape.originalEndY = selectedShape.endY;
+        }
+        redrawCanvas();
+      } else {
+        selectedShape = null;
+        redrawCanvas();
+      }
+    } else if (currentShape !== 'none' && !addingText && !erasing) {
+      drawing = true;
+      previewShape = { type: currentShape, startX, startY, endX: startX, endY: startY, color: currentColor };
+    } else if (erasing) {
+      drawing = true;
+      const newPaths = [];
+      drawnPath.forEach(segment => {
+        const splitSegments = splitPathSegment(segment, startX, startY);
+        newPaths.push(...splitSegments);
+      });
+      drawnPath = newPaths;
+      shapes = shapes.filter(shape => !isPointInShape(startX, startY, shape));
+      redrawCanvas();
+    } else if (!addingText && !dragging) { 
+      drawing = true;
+      currentSegment = { points: [{ x: startX, y: startY }], color: currentColor };
+      drawnPath.push(currentSegment);
+    }
+  });
+
+  function drawCursor(x, y) {
+    ctx.strokeStyle = '#000000';
+    ctx.fillStyle = currentColor;
+    ctx.lineWidth = 1;
+
+    if (erasing) {
+      ctx.beginPath();
+      ctx.arc(x, y, ERASER_RADIUS, 0, 2 * Math.PI);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+      ctx.strokeStyle = '#000000';
+      ctx.lineWidth = 1;
+      ctx.fill();
+      ctx.stroke();
+    } else if (dragging) {
+      ctx.font = '20px Inter';
+      ctx.fillText('🖐️', x - 10, y + 10);
+    } else if (addingText) {
+      ctx.font = '20px Inter';
+      ctx.fillText('🔤', x - 10, y + 10);
+    } else if (currentShape !== 'none') {
+      ctx.beginPath();
+      ctx.moveTo(x - 10, y);
+      ctx.lineTo(x + 10, y);
+      ctx.moveTo(x, y - 10);
+      ctx.lineTo(x, y + 10);
+      ctx.stroke();
+    } else { 
+      ctx.beginPath();
+      ctx.arc(x, y, 2, 0, 2 * Math.PI);
+      ctx.fill();
+    }
+  }
+
+  canvas.addEventListener('mousemove', e => {
+    const coords = getCanvasCoordinates(e);
+    endX = coords.x;
+    endY = coords.y;
+
+    if (erasing && drawing) { 
+      const newPaths = [];
+      drawnPath.forEach(segment => {
+        const splitSegments = splitPathSegment(segment, endX, endY);
+        newPaths.push(...splitSegments);
+      });
+      drawnPath = newPaths;
+      shapes = shapes.filter(shape => !isPointInShape(endX, endY, shape));
+      redrawCanvas();
+    } else if (dragging && moving && selectedShape) {
+      const newStartX = endX - offsetX;
+      const newStartY = endY - offsetY;
+      
+      const dx = newStartX - selectedShape.startX;
+      const dy = newStartY - selectedShape.startY;
+
+      selectedShape.startX = newStartX;
+      selectedShape.startY = newStartY;
+      
+      if (selectedShape.type !== 'text') {
+        selectedShape.endX = selectedShape.originalEndX + dx;
+        selectedShape.endY = selectedShape.originalEndY + dy;
+      }
+      redrawCanvas();
+    } else if (drawing && currentShape !== 'none' && !addingText) {
+      previewShape.endX = endX;
+      previewShape.endY = endY;
+      redrawCanvas(previewShape);
+    } else if (drawing && !addingText && !dragging && !erasing) { 
+      currentSegment.points.push({ x: endX, y: endY });
+      redrawCanvas(); 
+    } else {
+      redrawCanvas(); 
+    }
+
+    drawCursor(endX, endY); 
+  });
+
+  canvas.addEventListener('mouseup', e => {
+    if (drawing && currentShape !== 'none' && !addingText && !erasing) {
+      const newShape = { type: currentShape, startX, startY, endX, endY, color: currentColor };
+      keepShapeInBounds(newShape);
+      shapes.push(newShape);
+      previewShape = null;
+      redrawCanvas();
+    } else if (drawing && !addingText && !dragging && !erasing) {
+      redrawCanvas();
+    }
+    
+    if(dragging && moving && selectedShape) {
+        keepShapeInBounds(selectedShape);
+        redrawCanvas();
+    }
+
+    drawing = false;
+    moving = false;
+    currentSegment = null;
+  });
+
+  canvas.addEventListener('mouseleave', () => {
+    if (drawing && currentShape !== 'none' && !addingText && !erasing) {
+      const newShape = { type: currentShape, startX, startY, endX, endY, color: currentColor };
+      keepShapeInBounds(newShape);
+      shapes.push(newShape);
+      previewShape = null;
+    }
+    drawing = false;
+    moving = false;
+    currentSegment = null;
+    redrawCanvas(); 
+  });
+
+  canvas.addEventListener('click', e => {
+    if (addingText) {
+      const coords = getCanvasCoordinates(e);
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+
+      const inputX = coords.x / scaleX;
+      const inputY = coords.y / scaleY;
+
+      textInput.style.left = `${canvas.offsetLeft + inputX}px`;
+      textInput.style.top = `${canvas.offsetTop + inputY}px`;
+      textInput.style.display = 'block';
+      textInput.value = '';
+      textInput.focus();
+      
+      startX = coords.x;
+      startY = coords.y;
+    }
+  });
+
+  textInput.addEventListener('keypress', e => {
+    if (e.key === 'Enter') {
+      const text = textInput.value.trim();
+      if (text) {
+        const newShape = { type: 'text', text, startX, startY, color: currentColor, font: '20px Inter' };
+        keepShapeInBounds(newShape);
+        shapes.push(newShape);
+        redrawCanvas();
+      }
+      textInput.style.display = 'none';
+      textInput.value = '';
+    }
+  });
+
+  textInput.addEventListener('blur', () => {
+    const text = textInput.value.trim();
+    if (text) {
+      const newShape = { type: 'text', text, startX, startY, color: currentColor, font: '20px Inter' };
+      keepShapeInBounds(newShape);
+      shapes.push(newShape);
+      redrawCanvas();
+    }
+    textInput.style.display = 'none';
+    textInput.value = '';
+  });
+
+  function updateActiveTool(activeButton) {
+    toolButtons.forEach(button => {
+      button.classList.remove('active-tool');
+    });
+    if (activeButton) {
+      activeButton.classList.add('active-tool');
+    }
+  }
+
+  document.getElementById('brushBtn').onclick = () => {
+    erasing = false;
+    currentShape = 'none';
+    addingText = false;
+    dragging = false;
+    textInput.style.display = 'none';
+    selectedShape = null;
+    updateActiveTool(document.getElementById('brushBtn'));
+  };
+
+  document.getElementById('eraserBtn').onclick = () => {
+    erasing = true;
+    currentShape = 'none';
+    addingText = false;
+    dragging = false;
+    textInput.style.display = 'none';
+    selectedShape = null;
+    updateActiveTool(document.getElementById('eraserBtn'));
+  };
+
+  document.getElementById('shapeSelector').onchange = e => {
+    currentShape = e.target.value;
+    erasing = false;
+    addingText = false;
+    dragging = false;
+    textInput.style.display = 'none';
+    selectedShape = null;
+    updateActiveTool(document.getElementById('shapeSelector'));
+  };
+
+  document.getElementById('textBtn').onclick = () => {
+    erasing = false;
+    currentShape = 'none';
+    addingText = true;
+    dragging = false;
+    textInput.style.display = 'none';
+    selectedShape = null;
+    updateActiveTool(document.getElementById('textBtn'));
+  };
+
+  document.getElementById('dragBtn').onclick = () => {
+    erasing = false;
+    currentShape = 'none';
+    addingText = false;
+    dragging = true;
+    textInput.style.display = 'none';
+    selectedShape = null;
+    updateActiveTool(document.getElementById('dragBtn'));
+  };
+
+  document.getElementById('clearBtn').onclick = () => {
+    shapes = [];
+    drawnPath = [];
+    selectedShape = null;
+    textInput.style.display = 'none';
+    document.getElementById('brushBtn').click();
+    loadQuestion(true); 
+  };
+
+  document.getElementById('colorPicker').onchange = e => {
+    currentColor = e.target.value;
+  };
+
+  document.querySelectorAll('.tools button, .tools select').forEach(element => {
+    element.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        element.click();
+      }
+    });
+  });
+
+  // --- QUESTIONS ARRAY ---
+  const questions = [
+    {
+      type: 'fill',
+      q: 'Near Doubles: <br>8 + 9 = 8 + 8 + ⬜ = 17',
+      ans: ['1']
+    },
+    {
+      type: 'mcq',
+      q: 'Fluent Adding: <br>Quick: 12 + 8 = ?',
+      options: ['A) 19', 'B) 20', 'C) 21'],
+      ans: ['B) 20']
+    },
+    {
+      type: 'fill',
+      q: 'Word Problem: <br>Sumy collects 10 sticks, adds 7.<br>Total? ⬜',
+      ans: ['17']
+    },
+    {
+      type: 'drag',
+      q: 'Drag to match dot visuals: <br>9 + 8 ⬜<br>7 + 7 ⬜',
+      ans: ['17 dots', '14 dots'],
+      draggables: ['17 dots', '14 dots', '18 dots', '13 dots'] 
+    },
+    {
+      type: 'truefalse',
+      q: 'True or False: <br>Doubles like 5 + 5 = 10 help solve 5 + 6 = 11.',
+      ans: ['True']
+    },
+    {
+      type: 'match',
+      q: 'Match expert sums: <br>11 + 11 = ⬜<br>10 + 11 = ⬜<br>9 + 10 = ⬜',
+      ans: ['22', '21', '19'],
+      draggables: ['22', '21', '19', '20']
+    }
+  ];
+
+  let current = 0;
+  const questionEl = document.getElementById('question');
+  const resultEl = document.getElementById('result');
+  const nextBtn = document.getElementById('nextBtn');
+  const restartBtn = document.getElementById('restartBtn');
+  const mcqOptionsEl = document.getElementById('mcqOptions');
+  const dropZonesEl = document.getElementById('dropZones');
+  const progressFill = document.getElementById('progress-fill');
+  let draggables = [];
+
+  function updateProgressBar() {
+    const progress = ((current + 1) / questions.length) * 100;
+    progressFill.style.width = `${progress}%`;
+  }
+
+  function showCongratsModal() {
+    playCongratsSound();
+    congratsModal.style.display = 'block';
+    document.getElementById('closeModalBtn').focus();
+    const focusableElements = congratsModal.querySelectorAll('button');
+    const focusTrap = e => {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        focusableElements[0].focus();
+      }
+      if (e.key === 'Escape') {
+        document.getElementById('closeModalBtn').click();
+      }
+    };
+    congratsModal.addEventListener('keydown', focusTrap);
+    document.getElementById('closeModalBtn').onclick = () => {
+      congratsModal.style.display = 'none';
+      current = 0;
+      loadQuestion();
+      congratsModal.removeEventListener('keydown', focusTrap);
+    };
+  }
+
+  function addCenteredCanvasText(text, yOffset, font = 'bold 24px Inter', color = '#000000') {
+    ctx.font = font;
+    const metrics = ctx.measureText(text);
+    const x = (canvas.width / 2) - (metrics.width / 2);
+    const textHeight = metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent || parseInt(font);
+    const y = (canvas.height / 2) + yOffset - (textHeight / 2);
+    shapes.push({ type: 'text', text, startX: x, startY: y, color: color, font: font });
+  }
+
+  function drawDotCluster(x, y, count, label, color='#d32f2f') {
+    const r = 8;
+    const gap = 20;
+    if(label) shapes.push({ type: 'text', text: label, startX: x, startY: y - 30, color: '#122131', font: '14px Inter' });
+    
+    for(let i=0; i<count; i++) {
+        const cx = x + (i%4)*gap;
+        const cy = y + Math.floor(i/4)*gap;
+        shapes.push({ type: 'circle', startX: cx, startY: cy, endX: cx+r, endY: cy, color: color });
+    }
+  }
+
+  function drawNumberLine(min, max, highlightValues = []) {
+    const cy = canvas.height / 2;
+    shapes.push({type: 'line', startX: 50, startY: cy, endX: canvas.width - 50, endY: cy, color: '#000'});
+    
+    const range = max - min;
+    const step = (canvas.width - 100) / range;
+    
+    for(let i=0; i<=range; i++) {
+        const val = min + i;
+        const tx = 50 + i*step;
+        shapes.push({type: 'line', startX: tx, startY: cy-10, endX: tx, endY: cy+10, color: '#000'});
+        shapes.push({type: 'text', text: val.toString(), startX: tx-5, startY: cy+15, color: '#000', font: '14px Inter'});
+        
+        if (highlightValues.includes(val)) {
+             shapes.push({type: 'text', text: '•', startX: tx-5, startY: cy-15, color: '#1976d2', font: '40px Inter'});
+        }
+    }
+  }
+
+  function checkAnswer() {
+    const q = questions[current];
+    let isCorrect = true;
+    let userAnswers = [];
+    
+    if (q.type === 'mcq') {
+      const selectedOptions = Array.from(document.querySelectorAll('input[name="mcqOption"]:checked')).map(input => normalizeInput(input.value));
+      const correctAnswers = q.ans.map(ans => normalizeInput(ans));
+      isCorrect = selectedOptions.length === correctAnswers.length && 
+                  correctAnswers.every(ans => selectedOptions.includes(ans)) && 
+                  selectedOptions.every(opt => correctAnswers.includes(opt));
+      document.querySelectorAll('input[name="mcqOption"]').forEach(input => {
+        const label = input.parentElement;
+        label.classList.remove('correct', 'wrong');
+        if (input.checked) {
+          label.classList.add(correctAnswers.includes(normalizeInput(input.value)) ? 'correct' : 'wrong');
+        } else if (correctAnswers.includes(normalizeInput(input.value))) {
+          label.classList.add('wrong'); 
+        }
+      });
+    } else if (q.type === 'drag' || q.type === 'match') {
+      userAnswers = dropZones
+        .filter(zone => zone && zone.textContent !== undefined)
+        .map(zone => normalizeInput(zone.textContent));
+      const correctAnswers = q.ans.map(ans => normalizeInput(ans));
+      isCorrect = userAnswers.length === correctAnswers.length && 
+                  correctAnswers.every((ans, i) => ans === userAnswers[i]);
+      dropZones.forEach((zone, i) => {
+        if (zone) {
+          zone.classList.remove('correct', 'wrong');
+          zone.classList.add(normalizeInput(zone.textContent) === correctAnswers[i] ? 'correct' : 'wrong');
+        }
+      });
+      draggables.forEach(draggable => draggable.setAttribute('draggable', false));
+    } else if (q.type === 'fill' || q.type === 'word') {
+      userAnswers = dropZones
+        .filter(zone => zone && zone.value !== undefined)
+        .map(zone => normalizeInput(zone.value));
+      const correctAnswers = q.ans.map(ans => normalizeInput(ans));
+      isCorrect = userAnswers.length === correctAnswers.length && 
+                  correctAnswers.every((ans, i) => ans === userAnswers[i]);
+      dropZones.forEach((zone, i) => {
+        if (zone) {
+          zone.classList.remove('correct', 'wrong');
+          zone.classList.add(normalizeInput(zone.value) === correctAnswers[i] ? 'correct' : 'wrong');
+        }
+      });
+    } else if (q.type === 'truefalse') {
+      const selectedOption = document.querySelector('input[name="truefalse"]:checked');
+      const answer = selectedOption ? normalizeInput(selectedOption.value) : '';
+      isCorrect = answer === normalizeInput(q.ans[0]);
+      document.querySelectorAll('input[name="truefalse"]').forEach(input => {
+        const label = input.parentElement;
+        label.classList.remove('correct', 'wrong');
+        if (input.checked) {
+          label.classList.add(isCorrect ? 'correct' : 'wrong');
+        } else if (normalizeInput(input.value) === normalizeInput(q.ans[0])) {
+          label.classList.add('wrong'); 
+        }
+      });
+    }
+
+    if (isCorrect) {
+      playSound(523, 0.3, 'sine');
+      resultEl.textContent = '✔️ Correct!';
+      resultEl.style.color = '#4caf50';
+
+      if (q.type === 'mcq' || q.type === 'truefalse') {
+        document.querySelectorAll('input[name="mcqOption"], input[name="truefalse"]').forEach(input => input.disabled = true);
+      } else if (q.type === 'drag' || q.type === 'match') {
+        dropZones.forEach(zone => zone && zone.classList.add('disabled'));
+        draggables.forEach(draggable => draggable.setAttribute('draggable', false));
+      } else {
+        dropZones.forEach(zone => zone && (zone.disabled = true));
+      }
+      
+      submitBtn.disabled = true;
+      if (current < questions.length - 1) {
+        nextBtn.style.display = 'inline-block';
+        nextBtn.focus();
+      } else {
+        showCongratsModal();
+      }
+
+      // Visual feedback on success
+      shapes = []; 
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+
+      if (current === 0) { // Q1: Near Doubles 8+9
+         addCenteredCanvasText('8 + 8 = 16', -20, 'bold 20px Inter');
+         addCenteredCanvasText('16 + 1 = 17', 20, 'bold 20px Inter');
+      } else if (current === 1) { // Q2: 12+8
+         addCenteredCanvasText('12 + 8 = 20', 0);
+      } else if (current === 2) { // Q3: Word Problem
+         drawNumberLine(10, 17, [10, 17]);
+         addCenteredCanvasText('10 -> 17', -50);
+      } else if (current === 3) { // Q4: Visualizing
+         drawDotCluster(cx - 80, cy, 9, "9");
+         drawDotCluster(cx + 20, cy, 8, "8");
+         addCenteredCanvasText('17 Total', -50);
+      } else if (current === 4) { // Q5: T/F
+         addCenteredCanvasText('Using doubles helps!', 0);
+      } else if (current === 5) { // Q6: Matching
+         addCenteredCanvasText('Expert matching!', 0);
+      }
+    } else {
+      playSound(392, 0.3, 'sine');
+      resultEl.textContent = '❌ Try Again';
+      resultEl.style.color = '#d32f2f';
+      shapes = []; 
+      loadQuestion(true);
+    }
+    redrawCanvas();
+  }
+
+  function loadQuestion(isResize = false) {
+    if (!questions[current]) {
+      console.error('No question found at index', current);
+      questionEl.textContent = 'Error: No question available';
+      return;
+    }
+    const q = questions[current];
+    
+    dropZones = [];
+    draggables = [];
+    mcqOptionsEl.innerHTML = '';
+    dropZonesEl.innerHTML = ''; 
+    questionEl.innerHTML = `Solve: <strong>${q.q}</strong>`;
+    
+    if (q.type === 'mcq') {
+      q.options.forEach((option, index) => {
+        const label = document.createElement('label');
+        label.style.display = 'block';
+        const input = document.createElement('input');
+        input.type = q.ans.length > 1 ? 'checkbox' : 'radio';
+        input.name = 'mcqOption';
+        input.value = option;
+        label.appendChild(input);
+        label.appendChild(document.createTextNode(` ${option}`));
+        mcqOptionsEl.appendChild(label);
+      });
+      document.querySelectorAll('input[name="mcqOption"]').forEach(input => {
+        input.addEventListener('change', () => {
+          if (input.checked) playSound(587, 0.2, 'sine');
+          updateSubmitButton();
+        });
+      });
+    } else if (q.type === 'drag' || q.type === 'match') {
+      let tempText = q.q;
+      for (let i = 0; i < q.ans.length; i++) {
+        tempText = tempText.replace('⬜', `<span class="dropZone" id="dropZone${i + 1}" aria-label="Drop zone ${i + 1}"></span>`);
+      }
+      questionEl.innerHTML = `Solve: <strong>${tempText}</strong>`;
+      dropZones = Array.from(document.querySelectorAll('.dropZone')).filter(zone => zone !== null);
+      
+      q.draggables.forEach((option, index) => {
+        const draggable = document.createElement('span');
+        draggable.className = 'draggable';
+        draggable.textContent = option;
+        draggable.setAttribute('draggable', true);
+        draggable.id = `draggable${index + 1}`;
+        draggable.addEventListener('dragstart', e => {
+          e.dataTransfer.setData('text/plain', e.target.textContent);
+          e.target.style.opacity = '0.5';
+        });
+        draggable.addEventListener('dragend', e => {
+          e.target.style.opacity = '1';
+        });
+        mcqOptionsEl.appendChild(draggable);
+      });
+      draggables = Array.from(document.querySelectorAll('.draggable'));
+      dropZones.forEach((zone, index) => {
+        if (zone) {
+          zone.addEventListener('dragover', e => {
+            e.preventDefault();
+            if (!zone.classList.contains('disabled')) {
+              zone.style.background = '#bbdefb'; 
+            }
+          });
+          zone.addEventListener('dragleave', e => {
+            e.preventDefault();
+            zone.style.background = '#e8f0fe'; 
+          });
+          zone.addEventListener('drop', e => {
+            e.preventDefault();
+            zone.style.background = '#e8f0fe'; 
+            const data = e.dataTransfer.getData('text/plain');
+            if (!zone.classList.contains('disabled')) {
+              zone.textContent = data;
+              playSound(587, 0.2, 'sine');
+              updateSubmitButton();
+            }
+          });
+        }
+      });
+    } else if (q.type === 'fill' || q.type === 'word') {
+      let tempText = q.q;
+      const numPlaceholders = (q.q.match(/⬜/g) || []).length;
+      for (let i = 0; i < numPlaceholders; i++) {
+        tempText = tempText.replace('⬜', `<input type="text" class="dropZone" id="dropZone${i + 1}" aria-label="Answer input ${i + 1}">`);
+      }
+      questionEl.innerHTML = `Solve: <strong>${tempText}</strong>`;
+      dropZones = Array.from(document.querySelectorAll('.dropZone')).filter(zone => zone !== null);
+      dropZones.forEach((zone, index) => {
+        if (zone) {
+          zone.value = '';
+          zone.classList.remove('correct', 'wrong');
+          zone.disabled = false;
+          zone.addEventListener('input', () => {
+            playSound(587, 0.2, 'sine');
+            updateSubmitButton();
+          });
+        }
+      });
+    } else if (q.type === 'truefalse') {
+      const options = ['True', 'False'];
+      options.forEach((option, index) => {
+        const label = document.createElement('label');
+        label.style.display = 'block';
+        const input = document.createElement('input');
+        input.type = 'radio';
+        input.name = 'truefalse';
+        input.value = option;
+        label.appendChild(input);
+        label.appendChild(document.createTextNode(` ${option}`));
+        mcqOptionsEl.appendChild(label);
+      });
+      document.querySelectorAll('input[name="truefalse"]').forEach(input => {
+        input.addEventListener('change', () => {
+          if (input.checked) playSound(587, 0.2, 'sine');
+          updateSubmitButton();
+        });
+      });
+    }
+
+    if (dropZones.length > 0 && q.type !== 'drag' && q.type !== 'match') {
+      setTimeout(() => {
+        const firstZone = dropZones[0];
+        if (firstZone) firstZone.focus();
+      }, 0);
+    }
+    
+    resultEl.textContent = '';
+    nextBtn.style.display = 'none';
+    submitBtn.disabled = true;
+    
+    if (!isResize) {
+      shapes = [];
+      drawnPath = [];
+      selectedShape = null;
+      textInput.style.display = 'none';
+      document.getElementById('brushBtn').click(); 
+    }
+
+    // --- VISUAL AIDS ---
+    const cx = canvas.width / 2;
+    const cy = canvas.height / 2;
+
+    if (current === 0) { // Q1: 8+9
+        drawDotCluster(cx - 80, cy - 20, 8, "8");
+        drawDotCluster(cx + 20, cy - 20, 9, "9");
+        addCenteredCanvasText('+', 0);
+    } else if (current === 2) { // Q3: Word Problem (10+7)
+        drawNumberLine(10, 17);
+    } else if (current === 3) { // Q4: Visualizing (17 & 14 dots)
+        drawDotCluster(cx - 100, cy - 50, 9, "9"); 
+        drawDotCluster(cx, cy - 50, 8, "8");
+    }
+    
+    redrawCanvas();
+    updateProgressBar();
+  }
+
+  function updateSubmitButton() {
+    const q = questions[current];
+    if (q.type === 'mcq' || q.type === 'truefalse') {
+      submitBtn.disabled = document.querySelectorAll('input[name="mcqOption"]:checked, input[name="truefalse"]:checked').length === 0;
+    } else if (q.type === 'drag' || q.type === 'match') {
+      const validDropZones = dropZones.filter(zone => zone && zone.textContent !== undefined);
+      submitBtn.disabled = validDropZones.length === 0 || !validDropZones.every(zone => normalizeInput(zone.textContent).length > 0);
+    } else if (q.type === 'fill' || q.type === 'word') {
+      const validDropZones = dropZones.filter(zone => zone && zone.value !== undefined);
+      submitBtn.disabled = validDropZones.length === 0 || !validDropZones.every(zone => normalizeInput(zone.value).length > 0);
+    }
+  }
+
+  nextBtn.onclick = () => {
+    playSound(523, 0.2, 'sine');
+    current++;
+    loadQuestion();
+  };
+
+  submitBtn.onclick = () => {
+    playSound(440, 0.1, 'sine');
+    checkAnswer();
+  };
+
+  restartBtn.onclick = () => {
+    playSound(523, 0.2, 'sine');
+    current = 0;
+    loadQuestion();
+  };
+
+  resizeCanvasToDisplaySize(); 
+  loadQuestion(); 
+  document.getElementById('brushBtn').click(); 
+
+</script>
+</body>
+</html>
